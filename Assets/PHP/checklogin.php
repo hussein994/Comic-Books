@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/databaseclass.php';
 
 $username = $_POST['Username'] ?? '';
 $password = $_POST['password'] ?? '';
@@ -6,34 +7,26 @@ $password = $_POST['password'] ?? '';
 $ok = true;
 $messages = array();
 
-if (empty($username)) {  // if username was provided
+if ($username === '') {
     $ok = false;
     $messages[] = 'Username cannot be empty!';
 }
 
-if ( !isset($password) || empty($password) ) {
+if ($password === '') {
     $ok = false;
     $messages[] = 'Password cannot be empty!';
 }
 
 if ($ok) {
-    if ($username === 'hussein' && $password === '***REMOVED***') {
-        $ok = true;
-        $messages[] = 'Successful login!';
-    } elseif ($username === 'elleithy' && $password === '***REMOVED***') {
-        $ok = true;
+    $db = new databaseclass();
+    if ($db->verifyUser($username, $password)) {
         $messages[] = 'Successful login!';
     } else {
         $ok = false;
+        // Same message for unknown user and wrong password: no username enumeration.
         $messages[] = 'Incorrect username/password combination!';
     }
 }
 
-echo json_encode(
-    array(
-        'ok' => $ok,
-        'messages' => $messages
-    )
-);
-
-?>
+header('Content-Type: application/json');
+echo json_encode(array('ok' => $ok, 'messages' => $messages));
