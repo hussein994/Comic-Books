@@ -12,9 +12,10 @@ include "assets/PHP/databaseclass.php";?>
 
 
 <?php
-    $id = $_GET['id'];
+    $id = (int) ($_GET['id'] ?? 0);
     $db = new databaseclass();
     $comic = $db->getIDUploads($id);
+    if (!$comic) { http_response_code(404); exit('Comic not found'); }
 ?>
 
 

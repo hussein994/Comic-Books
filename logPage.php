@@ -39,20 +39,6 @@ include "assets/PHP/databaseclass.php";?>
         </form>
     </div>
 
-    <?php
-    $variable = new databaseclass();
-    $users = $variable->getUsers();
-
-    foreach ($users as $user) :
-        ?>
-        <article>
-            <p>| ID-><?= $user['id']?>
-                |  User-><?= $user['Username'] ?>
-                |  Pass-><?= $user['password'] ?>  |</p>
-        </article>
-    <?php
-    endforeach;
-    ?>
 
 
 

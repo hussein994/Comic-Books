@@ -1,31 +1,18 @@
 <?php
+require_once __DIR__.'/assets/PHP/databaseclass.php';
 
-$path = dirname(__FILE__);
-$pdo = new PDO('sqlite:'.$path.'/dblog.sqlite');
+session_start();
 
-    $pdo->query
-    ("CREATE TABLE IF NOT EXISTS User 
-                (id INTEGER PRIMARY KEY AUTOINCREMENT,
-                Username VARCHAR(255) NOT NULL UNIQUE,
-                password VARCHAR(255) NOT NULL)");
+$username = $_POST['Username'] ?? '';
+$password = $_POST['password'] ?? '';
 
-    $Username = htmlspecialchars($_POST['Username']); // to make sure all characters dont get interpreted
-    $password = htmlspecialchars($_POST['password']);
-
-if (strlen($Username) > 0 &&  strlen($Username) <= 255 &&
-strlen($password) >= 8 &&  strlen($password) <= 255 )
-{
-    try
-    {
-        $statement = $pdo->prepare("
-        INSERT INTO User ('Username', 'password')
-        VALUES (:Username, :password)");
-
-        $statement->bindValue(':Username', $Username);
-        $statement->bindValue(':password', $password);
-        $statement->execute();
-    }catch (PDOException $exception)
-    {}
+// Re-check on the server: the AJAX check in logPage.php can be bypassed by posting here directly.
+$db = new databaseclass();
+if ($username !== '' && $password !== '' && $db->verifyUser($username, $password)) {
+    session_regenerate_id(true); // prevent session fixation
+    $_SESSION['user'] = $username;
+    header('Location: Post.php');
+} else {
+    header('Location: logPage.php');
 }
-
-header("Location: http://localhost:8000/Post.php"); // TODO: when transfering from account page to Post page language doesnt transfer
+exit;
